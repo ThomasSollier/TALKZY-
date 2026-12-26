@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Installer TALKZY</title>
+<meta name="theme-color" content="#0B1437">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TALKZY">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0B1437;color:#fff;font:17px/1.5 system-ui,sans-serif;min-height:100vh;display:flex;justify-content:center}
+main{width:100%;max-width:440px;padding:32px 20px;display:flex;flex-direction:column;gap:16px;text-align:center}
+img{width:104px;height:104px;border-radius:26px;align-self:center}
+h1{margin:0;font-size:26px}
+p{margin:0;color:#B4BCDA}
+.card{background:#16214A;border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:12px;min-height:230px;justify-content:center}
+.big{font-size:44px}
+.dots{display:flex;gap:8px;justify-content:center}
+.dots i{width:9px;height:9px;border-radius:5px;background:#2A376B}
+.dots i.on{background:#1FD6C9;width:24px}
+button,a.btn{display:block;width:100%;min-height:52px;border:0;border-radius:26px;background:#1FD6C9;color:#0B1437;font:800 17px/52px system-ui,sans-serif;text-decoration:none;cursor:pointer}
+button.back{background:#2A376B;color:#fff}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+  <img src="icon-192.png" alt="Logo TALKZY">
+  <h1>Installer TALKZY</h1>
+  <div class="dots" id="dots"></div>
+  <div class="card" id="card" aria-live="polite"></div>
+  <button id="next">Suivant</button>
+  <button id="back" class="back">Précédent</button>
+</main>
+<script>
+const ua = navigator.userAgent;
+const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const android = /Android/.test(ua);
+const inApp = /FBAN|FBAV|Instagram|Snapchat|TikTok|; wv\)/.test(ua);
+if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) location.replace('app/');
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+
+let prompt = null, installed = false, step = 0;
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); prompt = e; render(); });
+addEventListener('appinstalled', () => { installed = true; step = 2; render(); });
+
+const intro = ['👋', 'Bienvenue', 'TALKZY s’installe en 3 étapes, sans boutique d’applications.' +
+  (inApp ? '<br><br><b>Ouvrez d’abord cette page dans ' + (ios ? 'Safari' : 'Chrome') + '.</b>' : '')];
+function installStep() {
+  if (installed) return ['✅', 'Installation lancée', 'L’icône TALKZY arrive sur votre écran d’accueil.'];
+  if (prompt) return ['📲', 'Installer', 'Touchez « Installer TALKZY », puis confirmez.'];
+  if (ios) return ['📤', 'Sur iPhone', '1. Touchez <b>Partager</b> (le carré avec une flèche), parfois caché derrière <b>•••</b>.<br>2. Choisissez <b>Sur l’écran d’accueil</b>.<br>3. Touchez <b>Ajouter</b>.'];
+  if (android) return ['📲', 'Sur Android', '1. Ouvrez le menu <b>⋮</b> de Chrome.<br>2. Choisissez <b>Installer l’application</b> ou <b>Ajouter à l’écran d’accueil</b>.<br>3. Confirmez.'];
+  return ['💻', 'Sur ordinateur', 'Avec Chrome ou Edge, cliquez sur l’icône d’installation à droite de la barre d’adresse.<br>Pour un téléphone, ouvrez cette même adresse dessus.'];
+}
+const last = ['🎙️', 'C’est prêt', 'Ouvrez <b>TALKZY</b> depuis son icône, créez votre compte et autorisez le micro au premier message.'];
+
+function render() {
+  const [icon, title, text] = [intro, installStep(), last][step];
+  card.innerHTML = '<div class="big">' + icon + '</div><h1>' + title + '</h1><p>' + text + '</p>' +
+    (step === 2 ? '<a class="btn" href="app/">Ouvrir dans le navigateur</a>' : '');
+  dots.innerHTML = [0, 1, 2].map((i) => '<i class="' + (i === step ? 'on' : '') + '"></i>').join('');
+  back.hidden = step === 0;
+  next.hidden = step === 2;
+  next.textContent = step === 1 && prompt && !installed ? 'Installer TALKZY' : 'Suivant';
+}
+next.onclick = async () => {
+  if (step === 1 && prompt && !installed) {
+    const p = prompt; prompt = null;
+    p.prompt();
+    if ((await p.userChoice).outcome === 'accepted') { installed = true; step = 2; }
+    return render();
+  }
+  step++; render();
+};
+back.onclick = () => { step--; render(); };
+render();
+</script>
+</body>
+</html>

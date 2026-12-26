@@ -1,0 +1,62 @@
+{
+  "expo": {
+    "name": "TALKZY",
+    "slug": "talkzy",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.talkzy.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0B1437",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.talkzy.app"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "scheme": "talkzy",
+    "backgroundColor": "#0B1437",
+    "plugins": [
+      "expo-sqlite",
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0B1437",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "TALKZY utilise l’appareil photo pour scanner les QR codes de contact."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "TALKZY accède à vos photos pour votre profil et vos groupes.",
+          "cameraPermission": "TALKZY utilise l’appareil photo pour scanner les QR codes de contact."
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "TALKZY utilise le micro pour enregistrer vos messages vocaux.",
+          "recordAudioAndroid": true,
+          "enableBackgroundPlayback": false
+        }
+      ]
+    ]
+  }
+}
